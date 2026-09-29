@@ -95,6 +95,7 @@ the CPV original so upstream drift stays diffable.
   changes under them: which changelog windows are swept, the on-mission triage test, and
   why a host isolation fix is the strongest signal to re-check our own boundary
 - (lateral links to other functionality hubs, once they exist)
+- [[memory-scope-privacy]]
 
 
 ## Notes and lessons learned
