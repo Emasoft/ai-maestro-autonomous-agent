@@ -2,7 +2,7 @@
 name: governance-audit-handling
 description: "MANAGER / fleet governance audit landed with findings (silver-PRRD self-auth default, raw /api/ call, missing startup carve-out, recall step) — are these real? how do I handle a fleet audit? it is screened against a CACHED/OLD plugin version, so VERIFY each finding against live HEAD first; expect several already-fixed; fixing is in-scope but PUBLISHING is a separate Tier-2 gate"
 ocd: 2026-06-21
-lmd: 2026-07-01
+lmd: 2026-09-30
 metadata:
   node_type: memory
   type: project
@@ -10,6 +10,7 @@ metadata:
   functionality: architecture
 publish-globally: false
 ---
+^K7Q2M9XD [desc: "A MANAGER fleet governance audit screens against a CACHED plugin version, not live HEAD — verify every finding against the current tree first; several are usually already fixed.", keywords: how_to_handle_a_fleet_governance_audit audit_screens_against_cached_version audit_findings_already_fixed_at_head verify_finding_against_live_tree manager_audit_github_issue do_not_blind_apply_the_fix stale_screening_version_gap cited_line_numbers_stale fleet_audit_first_action read_cited_file_at_HEAD audit_labels_itself_screening already_fixed_between_versions, type: project, ocd: 2026-06-21, lmd: 2026-09-30]
 A fleet governance audit (the MANAGER, `ai-maestro-assistant-manager-agent`,
 files a GitHub issue against this repo) is **screened against a CACHED snapshot
 of the plugin, NOT live HEAD** — the issue body says so explicitly ("Screening
@@ -19,6 +20,7 @@ the current tree, because several are typically **already fixed** in the gap
 between the cached version and HEAD. Do NOT blind-apply the prescribed fix to
 code that already changed — read the cited file at HEAD first.
 
+^R4T8BW3E [desc: "Worked example: issue #12 fleet audit screened vs cached v1.3.3 at HEAD v1.5.3 — 4 findings, 3 genuine (C, E, F4), 1 already-fixed (D: hibernate already used the CLI wrapper).", keywords: issue_12_fleet_audit_worked_example screened_vs_cached_1_3_3_head_1_5_3 four_findings_three_genuine silver_prrd_user_default_finding raw_api_hibernate_already_fixed aimaestro_agent_sh_hibernate_wrapper startup_checklist_carve_outs status_report_not_work_order add_recall_step cd063ea_governance_fixes TRDD_7c4f9ea4 how_many_audit_findings_were_real, type: project, ocd: 2026-06-21, lmd: 2026-09-30]
 **Worked example — issue #12 (2026-06-21 fleet audit, screened vs cached v1.3.3,
 HEAD was v1.5.3), TRDD-7c4f9ea4, commit `cd063ea`:** 4 findings → 3 genuine, 1
 already-fixed. C (silver-PRRD `--user` read as the default in the
@@ -28,6 +30,7 @@ was **already fixed** at HEAD — every hibernate ref already used the CLI wrapp
 `aimaestro-agent.sh hibernate`. E + F4 (startup-checklist carve-outs:
 status-report ≠ work order; add a recall step) — both genuine, added.
 
+^P9K5H2QN [desc: "Audit-handling process that worked: classify findings at HEAD, one Tier-2 TRDD citing the issue, fix + content-invariant guard in the SAME batch, CPV --strict green, commit local, report.", keywords: audit_handling_process_that_worked classify_finding_genuine_or_already_fixed one_trdd_citing_the_issue_as_authorization tier_2_manager_authorization_to_fix fix_and_guard_in_same_batch test_content_invariants_regression_guard governance_prose_uncompiled_regresses reword_shape_not_rule_cpv_strict skillaudit_shell_exec_false_positive verify_cpv_strict_green commit_local_rides_next_publish report_per_finding_table_close_issue, type: project, ocd: 2026-06-21, lmd: 2026-09-30]
 **Process that worked (reuse it):** (1) read the cited files at HEAD, classify
 each finding GENUINE / ALREADY-FIXED / PARTIAL; (2) author one TRDD citing the
 issue as the **Tier-2 MANAGER authorization** to MAKE the fixes; (3) make the
@@ -41,6 +44,7 @@ shipping a fix without its guard leaves the exact gap a later evaluation must re
 `publish.py` push — see [[publish-pipeline]]); (6) comment on the issue + report to
 MANAGER with the per-finding table, self-id per G1; recommend close.
 
+^Z6C3V8LM [desc: "The audit authorizes MAKING the fixes (the issue IS the approval); PUBLISHING the release that ships them is a SEPARATE Tier-2 gate — never auto-publish on the back of an audit.", keywords: audit_authorizes_fix_not_publish publishing_is_separate_tier_2_gate do_not_auto_publish_after_audit complete_to_publish_non_exempt_transition cut_release_needs_own_approval fixes_ride_next_approved_release request_publish_approval_explicitly audit_loop_closing_temptation ship_vs_fix_authorization_split is_publishing_the_fixes_authorized, type: project, ocd: 2026-06-21, lmd: 2026-09-30]
 **The split that matters:** the MANAGER audit authorizes MAKING the doc/governance
 fixes (Tier-2, the issue IS the approval). **PUBLISHING** the release that ships
 them (cut vX.Y.Z) is a **SEPARATE Tier-2 release gate** — do NOT auto-publish on
