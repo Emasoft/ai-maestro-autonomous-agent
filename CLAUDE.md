@@ -54,3 +54,21 @@ badly) something a past cycle already solved.
 **Scope routing:** machine-private (paths, hostnames, secrets) → LOCAL
 (`~/.claude/projects/<slug>/memory/`); project-shared, no secrets → PROJECT
 (`.claude/project/memory/`); cross-project → USER; **UNSURE → LOCAL**.
+
+<+-+-JANITOR-WIKIMEM-INDEX-START-(do-not-modify)-+-+> v1 digest=907bf9bdd399 generated=2026-09-29T14:08:22+0200
+## Wikimem index (PROJECT scope) — recall by symptom, read on demand
+
+Deep knowledge lives in these pages, not in this file. Search: `memgrep recall "<symptom>" .claude/project/memory`.
+
+**architecture** — how does ai-maestro-autonomous-agent work — overview, the main parts (persona, skills, publish pipeline), whe…
+- [architecture](.claude/project/memory/architecture.md) — how does ai-maestro-autonomous-agent work — overview, the main parts (persona, skills, publish pipeline), whe…
+  - [publish-pipeline](.claude/project/memory/publish-pipeline.md) — git push REFUSED by pre-push hook
+  - [governance-audit-handling](.claude/project/memory/governance-audit-handling.md) — MANAGER
+  - [fork-delegation-under-autonomous-directive](.claude/project/memory/fork-delegation-under-autonomous-directive.md) — I told a forked agent to be READ-ONLY
+  - [persona-over-asking-mandate](.claude/project/memory/persona-over-asking-mandate.md) — the AUTONOMOUS agent STALLS
+  - [claude-code-version-sync](.claude/project/memory/claude-code-version-sync.md) — a new Claude Code version shipped — what in this plugin goes stale?
+
+**Other topics**
+- [memory-scope-leak-proposed](.claude/project/memory/memory-scope-leak-proposed.md)
+- [server-side-pending-verbs](.claude/project/memory/server-side-pending-verbs.md) — waiting on server CLI verb
+<+-+-JANITOR-WIKIMEM-INDEX-END-(do-not-modify)-+-+>
