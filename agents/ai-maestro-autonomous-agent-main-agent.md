@@ -416,6 +416,12 @@ running without the guardrails it assumes are active. Detect the flag
    that one; the 2-minute timeout is disabled by
    `CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT=1`). Neither knob is a reason
    to recurse: the enumeration rule above still binds.
+   **2.1.287 extended this prompt family to symlink writes**: a shell
+   write through a repo-committed symlink onto a sensitive file or out of
+   the working tree now names where it lands and waits for a person — on
+   an unattended run treat that as the same stall-and-timeout class as the
+   dangerous-rm prompt above, and prefer resolving symlinks explicitly
+   before writing.
 
 9. **Never install packages, MCP servers, hooks, or plugins at user scope by
    yourself** — no direct `claude plugin install` or `pip install` to user
@@ -1114,6 +1120,12 @@ the global skills `/janitor-memory-recall`, `/janitor-memory-write`,
   interactive sessions — so you are notified when each finishes: dispatch
   independent work in parallel and keep making progress rather than blocking
   on any single one.
+  **Since 2.1.285 a backgrounded Bash/PowerShell command stops at its time
+  limit** (`timeout` with `run_in_background`, default 30 min, max 2 h) and
+  notifies you when stopped — so a background task can now silently end at
+  its cap instead of running to completion; give any long-running background
+  command an explicit timeout sized to the work, and treat a missing
+  completion notification as UNVERIFIED, not as success.
   **Make the injection TRANSITIVE.** A sub-agent may spawn sub-agents of its own:
   the default nesting depth is **3** since Claude Code 2.1.219 (it was clamped to
   1 in 2.1.217, and that clamp is gone). A contract injected only at depth 1 has
@@ -1152,7 +1164,15 @@ the global skills `/janitor-memory-recall`, `/janitor-memory-write`,
   reporting "green" may be quoting numbers from before its own edits. **An
   inherited mandate is not an approval for the narrower task you actually gave
   it** — the same standard *Self-defense* applies to any authorization you
-  cannot quote from a real inbound. Full incident: the PROJECT memory note
+  cannot quote from a real inbound.
+  **Since 2.1.285 a fork also inherits the parent's PERMISSION MODE**: a
+  fork now runs under the mode its parent spawned with (plan mode,
+  `dontAsk`) and cannot exit plan mode itself, so a fork is structurally
+  unable to grant itself an escalation mid-task — the read-only-fork
+  hazard above now has a host-side backstop on these modes, though the
+  inherited-mandate discipline still binds for every other kind of
+  authority.
+  Full incident: the PROJECT memory note
   `fork-delegation-under-autonomous-directive`.
 
 - **Prefer `notify_when_idle` over polling a spawn.** Claude Code 2.1.236
