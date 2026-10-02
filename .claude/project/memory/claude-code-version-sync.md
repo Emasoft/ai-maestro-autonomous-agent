@@ -2,7 +2,7 @@
 name: claude-code-version-sync
 description: "a new Claude Code version shipped — what in this plugin goes stale? / which changelog window was already swept and where does the next sync start / the code.claude.com release-notes URL 404s, how do I read the changelog / is the persona still aligned with the host's isolation and subagent rules / my changelog triage may have dropped an entry that mattered — who reviews the discard list before I commit a sweep / an unattended run is parked on a new permission prompt (CI trust, a background session asking before it resumes)"
 ocd: 2026-08-04
-lmd: 2026-09-29
+lmd: 2026-10-02
 metadata:
   node_type: memory
   type: project
@@ -68,25 +68,8 @@ longer a guarantee; `/cd` hot-loads the new directory's hooks and settings. 2.1.
 an empty stub and 2.1.245 is a Linux glibc crash fix) ·
 
 
-^ATOM-QRTK-R23T [desc: "TRDD-4B4GO06Q covers 2.1.248 (11 pins); the 2.1.249-2.1.284 window swept 2026-09-29; the next-sync pointer now starts at 2.1.285 -- verify against claude --version.", keywords: next_sync_starts_at_2.1.249 where_does_the_next_changelog_sweep_start TRDD-4B4GO06Q 2.1.248_pins secret_predicate_hole restricted_mode_writable_roots cross-session_reply_lands_in_parent refresh_lock_retryable_error experimental_cacheTtl_reverted claude_--version_check next_sync_pointer, ocd: 2026-08-30, lmd: 2026-08-30]
-
-`TRDD-4B4GO06Q` (2.1.248 — 11 pins over 7 entries: our own secret predicate had the
-hole 2.1.248 fixed in the host's uploader, matching only `.env`/`.env.local` so
-`prod.env`, `*.tfvars` and `key.pem.tmp`-style suffix copies walked through it; a
-sub-agent's cross-session reply lands in the PARENT's conversation, never back in the
-sub-agent; `--restricted` narrows the writable roots to cwd, refuses
-`bypassPermissions` and ignores settings so hooks and rules never load; a
-refresh-lock collision is now a retryable error instead of a bounce to the login
-screen. Two entries — the `CI` trust-prompt bypass being removed and a
-machine-off background session now asking before it resumes — were MISSED on the
-first pass and recovered by an advisor review: both had died inside a wholesale
-"agent-view fixes are host business" bucket, so it was the BUCKET LABEL that hid
-them. `experimental.cacheTtl` was drafted onto the shipped agent and REVERTED — an
-`experimental.` key bakes one host's cache economics into every installer's config).
-**The next sync starts at 2.1.285.** The 2.1.249→2.1.284 window swept 2026-09-29 (in-session
-docs pass, no TRDD card — see the sync history atom). Check the host
-you are on first — `claude --version` — and pin every claim to the version you read it
-in.
+^ATOM-QRTK-R23T [desc: "TRDD-4B4GO06Q covers 2.1.248; 249-284 swept 2026-09-29 (commit 7e4eb19); 285-287 swept 2026-10-03 (3 persona pins, commit 376b700); next sync starts at 2.1.288 -- verify claude --version.", keywords: next_sync_starts_at_2.1.249 where_does_the_next_changelog_sweep_start TRDD-4B4GO06Q 2.1.248_pins secret_predicate_hole restricted_mode_writable_roots cross-session_reply_lands_in_parent refresh_lock_retryable_error experimental_cacheTtl_reverted claude_--version_check next_sync_pointer, ocd: 2026-08-30, lmd: 2026-10-02]
+TRDD-4B4GO06Q (2.1.248 — 11 pins over 7 entries: our own secret predicate had the hole 2.1.248 fixed in the host's uploader, matching only .env/.env.local so prod.env, *.tfvars and key.pem.tmp-style suffix copies walked through it; a sub-agent's cross-session reply lands in the PARENT's conversation, never back in the sub-agent; --restricted narrows the writable roots to cwd, refuses bypassPermissions and ignores settings so hooks and rules never load; a refresh-lock collision is now a retryable error instead of a bounce to the login screen. Two entries — the CI trust-prompt bypass being removed and a machine-off background session now asking before it resumes — were MISSED on the first pass and recovered by an advisor review: both had died inside a wholesale agent-view-fixes bucket, so it was the BUCKET LABEL that hid them. experimental.cacheTtl was drafted onto the shipped agent and REVERTED — an experimental. key bakes one host's cache economics into every installer's config). The 2.1.249-2.1.284 window swept 2026-09-29 (in-session docs pass, commit 7e4eb19). The 2.1.285-2.1.287 window swept 2026-10-03: 3 persona pins landed (commit 376b700) — since 2.1.285 a fork inherits the parent's permission mode (plan mode, dontAsk) and cannot exit plan mode; since 2.1.287 a shell write through a repo-committed symlink onto a sensitive file or out of the working tree prompts for a person (unattended stall class); since 2.1.285 a backgrounded Bash/PowerShell command stops at its time limit (default 30 min, max 2 h) so a missing completion notification is UNVERIFIED, not success. **The next sync starts at 2.1.288.** Check the host you are on first — claude --version — and pin every claim to the version you read it in.
 
 
 ^ATOM-W7HI-3KOX [desc: "Why the 2.1.201-205 hole existed and the lesson: write a skipped changelog window into the TRDD title.", keywords: the_201-205_hole_in_changelog_coverage why_was_a_version_window_skipped write_down_a_skipped_changelog_window changelog_gap_in_TRDD_title predecessor_stopped_short_of_latest_version USER_supplied_missing_window do_not_claim_aligned_to_latest changelog_coverage_gap_history missing_version_range_write_it_down how_to_record_a_skipped_changelog_window, ocd: 2026-08-30, lmd: 2026-08-30]
