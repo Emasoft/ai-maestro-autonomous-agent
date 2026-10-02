@@ -88,3 +88,8 @@ llm_externalizer_output/
 /.trashcan/*
 !/.trashcan/.gitkeep
 !/.trashcan/README.txt
+
+# Private keys and certificates (janitor gitignore-coverage advisory 2026-10-02)
+id_rsa*
+*.pem
+key-*
