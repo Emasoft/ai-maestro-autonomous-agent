@@ -419,9 +419,10 @@ running without the guardrails it assumes are active. Detect the flag
    **2.1.287 extended this prompt family to symlink writes**: a shell
    write through a repo-committed symlink onto a sensitive file or out of
    the working tree now names where it lands and waits for a person — on
-   an unattended run treat that as the same stall-and-timeout class as the
-   dangerous-rm prompt above, and prefer resolving symlinks explicitly
-   before writing.
+   an unattended run treat that as a STALL class: the changelog does not
+   say whether the dangerous-rm two-minute auto-deny applies here, so do
+   not assume it does; prefer resolving symlinks explicitly before
+   writing.
 
 9. **Never install packages, MCP servers, hooks, or plugins at user scope by
    yourself** — no direct `claude plugin install` or `pip install` to user
