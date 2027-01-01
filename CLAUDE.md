@@ -69,6 +69,5 @@ Deep knowledge lives in these pages, not in this file. Search: `memgrep recall "
   - [claude-code-version-sync](.claude/project/memory/claude-code-version-sync.md) — a new Claude Code version shipped — what in this plugin goes stale?
 
 **Other topics**
-- [memory-scope-leak-proposed](.claude/project/memory/memory-scope-leak-proposed.md)
 - [server-side-pending-verbs](.claude/project/memory/server-side-pending-verbs.md) — waiting on server CLI verb
 <+-+-JANITOR-WIKIMEM-INDEX-END-(do-not-modify)-+-+>
