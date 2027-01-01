@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.7.2] - 2027-01-01
+
+### Bug Fixes
+
+- **docs:** Drop the CLAUDE.md link to a gitignored janitor report (03acf9b)
+
+### Documentation
+
+- **memory:** Record that the local gate can pass while CI fails (TRDD-8V03Y3ZC) (5fbe79e)
 ## [1.7.1] - 2027-01-01
 
 ### Bug Fixes

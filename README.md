@@ -3,7 +3,7 @@
 <!--BADGES-START-->
 <!--BADGES-END-->
 
-**Version**: 1.7.1
+**Version**: 1.7.2
 
 ## Overview
 
