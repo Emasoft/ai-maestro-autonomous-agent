@@ -81,6 +81,24 @@ NC = "\033[0m" if _USE_COLOR else ""
 _gi = None
 
 
+def _tool(name: str) -> str:
+    """Return the absolute path of a CLI tool, or its bare name when not on PATH.
+
+    The bare-name fallback keeps the old behaviour for a missing tool: the
+    subprocess call raises FileNotFoundError, which the callers already handle.
+    """
+    return shutil.which(name) or name
+
+
+def _warn_skipped(exc: Exception) -> None:
+    """Report an optional step that was skipped because of an error.
+
+    These steps stay non-fatal, but a file that cannot be read must be visible:
+    a silent skip hides a version string that was not checked or not staged.
+    """
+    print(f"{YELLOW}! skipped after an error: {type(exc).__name__}: {exc}{NC}", file=sys.stderr)
+
+
 # ── pre-push hook (strict publish enforcement) ──────────────────────────────
 #
 # The pre-push hook refuses any `git push` that is not invoked from this
@@ -229,7 +247,7 @@ def _get_gi(root: Path):  # noqa: ANN202
 def detect_git_root() -> Path:
     """Find the git repository root (handles subfolder plugins)."""
     result = subprocess.run(
-        ["git", "rev-parse", "--show-toplevel"],
+        [_tool("git"), "rev-parse", "--show-toplevel"],
         capture_output=True, text=True, timeout=10,
     )
     if result.returncode != 0:
@@ -276,7 +294,7 @@ def detect_marketplace(git_root: Path) -> dict:
 
     # Parse git remote URL
     result = subprocess.run(
-        ["git", "-C", str(git_root), "remote", "get-url", "origin"],
+        [_tool("git"), "-C", str(git_root), "remote", "get-url", "origin"],
         capture_output=True, text=True, timeout=10,
     )
     if result.returncode == 0:
@@ -294,8 +312,8 @@ def detect_marketplace(git_root: Path) -> dict:
         try:
             mkt = json.loads(mkt_json.read_text(encoding="utf-8"))
             info["marketplace_name"] = mkt.get("name", "")
-        except Exception:
-            pass
+        except Exception as exc:
+            _warn_skipped(exc)
 
     # If no marketplace.json, derive from org name
     if not info["marketplace_name"] and info["org"]:
@@ -307,7 +325,7 @@ def detect_marketplace(git_root: Path) -> dict:
 def detect_default_branch(git_root: Path) -> str:
     """Detect the default branch (main or master)."""
     result = subprocess.run(
-        ["git", "-C", str(git_root), "symbolic-ref", "refs/remotes/origin/HEAD"],
+        [_tool("git"), "-C", str(git_root), "symbolic-ref", "refs/remotes/origin/HEAD"],
         capture_output=True, text=True, timeout=10,
     )
     if result.returncode == 0:
@@ -315,7 +333,7 @@ def detect_default_branch(git_root: Path) -> str:
         return result.stdout.strip().split("/")[-1]
     # Fallback: check if main exists
     result = subprocess.run(
-        ["git", "-C", str(git_root), "rev-parse", "--verify", "origin/main"],
+        [_tool("git"), "-C", str(git_root), "rev-parse", "--verify", "origin/main"],
         capture_output=True, text=True, timeout=10,
     )
     return "main" if result.returncode == 0 else "master"
@@ -563,15 +581,15 @@ def _git_latest_semver_tag(root: Path) -> str:
     """Return the latest vX.Y.Z git tag, or 0.0.0 if none."""
     try:
         result = subprocess.run(
-            ["git", "-C", str(root), "tag", "--list", "v[0-9]*.[0-9]*.[0-9]*", "--sort=-version:refname"],
+            [_tool("git"), "-C", str(root), "tag", "--list", "v[0-9]*.[0-9]*.[0-9]*", "--sort=-version:refname"],
             capture_output=True, text=True, timeout=10,
         )
         for line in result.stdout.splitlines():
             line = line.strip().lstrip("v")
             if re.match(r"^\d+\.\d+\.\d+$", line):
                 return line
-    except Exception:
-        pass
+    except Exception as exc:
+        _warn_skipped(exc)
     return "0.0.0"
 
 
@@ -610,8 +628,8 @@ def language_test_step(info: ProjectInfo) -> None:
                     run(["npm", "test"], cwd=info.root)
                 ran_any = True
                 print(f"{GREEN}ok Node.js tests passed{NC}")
-        except Exception:
-            pass
+        except Exception as exc:
+            _warn_skipped(exc)
 
     if info.has_kind(ProjectKind.RUST):
         run(["cargo", "test"], cwd=info.root)
@@ -660,8 +678,8 @@ def language_lint_step(info: ProjectInfo) -> None:
                 else:
                     run(["npm", "run", "lint"], cwd=info.root)
                 print(f"{GREEN}ok Node.js lint passed{NC}")
-        except Exception:
-            pass
+        except Exception as exc:
+            _warn_skipped(exc)
 
     if info.has_kind(ProjectKind.RUST):
         run(["cargo", "clippy", "--", "-D", "warnings"], cwd=info.root)
@@ -717,7 +735,7 @@ def _secret_scan(root: Path) -> int:
     # matches .gitignore, because such a file still ships.
     sec_root = str(root.resolve()).rstrip("/")
     ign = subprocess.run(
-        ["git", "ls-files", "--others", "--ignored", "--exclude-standard", "--directory"],
+        [_tool("git"), "ls-files", "--others", "--ignored", "--exclude-standard", "--directory"],
         cwd=str(root), capture_output=True, text=True, timeout=120,
     )
     ign_paths = [ln.strip() for ln in (ign.stdout or "").splitlines() if ln.strip()]
@@ -850,7 +868,7 @@ def _fork_parity_probe(root: Path, suite_timeout: float) -> int:
                 # Same invocation as Step 2's suite run (pytest via --with,
                 # because the project venv does not carry it) minus -x — the
                 # probe wants the FULL failure picture, not first-fail.
-                ["uv", "run", "--with", "pytest", "pytest", "tests/", "-q", "--tb=short"],
+                [_tool("uv"), "run", "--with", "pytest", "pytest", "tests/", "-q", "--tb=short"],
                 cwd=str(root), env=env, timeout=suite_timeout,
             ).returncode
         except subprocess.TimeoutExpired:
@@ -889,7 +907,7 @@ def language_fork_parity_step(root: Path, suite_timeout: float = 1800.0) -> None
 # marketplace repo) is detected and reported but this repo is not one; 'none'
 # (no wiring at all) warns and proceeds, like the canon.
 
-_MARKETPLACE_PAT_SECRET = "MARKETPLACE_PAT"
+_MARKETPLACE_PAT_NAME = "MARKETPLACE_PAT"
 _RECEIVER_PROBE_MAX_FILES = 25
 _RECEIVER_PROBE_DEADLINE_S = 90.0
 
@@ -911,7 +929,7 @@ def _gh_secret_exists(plugin_root: Path, secret_name: str) -> bool:
 
 def _current_repo_slug(plugin_root: Path) -> str | None:
     """Return owner/repo slug for current git origin, or None."""
-    r = subprocess.run(["git", "remote", "get-url", "origin"], cwd=str(plugin_root),
+    r = subprocess.run([_tool("git"), "remote", "get-url", "origin"], cwd=str(plugin_root),
                        capture_output=True, text=True, timeout=30)
     if r.returncode != 0:
         return None
@@ -1072,15 +1090,15 @@ def marketplace_registration_step(plugin_root: Path) -> None:
         print(f"{RED}✗ BLOCKED: gh CLI not installed — cannot verify secret/marketplace.{NC}",
               file=sys.stderr)
         sys.exit(1)
-    if not _gh_secret_exists(plugin_root, _MARKETPLACE_PAT_SECRET):
+    if not _gh_secret_exists(plugin_root, _MARKETPLACE_PAT_NAME):
         print(
-            f"{RED}✗ BLOCKED: {_MARKETPLACE_PAT_SECRET} secret not configured on this plugin repo.{NC}\n"
-            f"  Fix: gh secret set {_MARKETPLACE_PAT_SECRET} --repo "
+            f"{RED}✗ BLOCKED: {_MARKETPLACE_PAT_NAME} secret not configured on this plugin repo.{NC}\n"
+            f"  Fix: gh secret set {_MARKETPLACE_PAT_NAME} --repo "
             f"{_current_repo_slug(plugin_root) or 'OWNER/REPO'} --body \"$MARKETPLACE_PAT\"",
             file=sys.stderr,
         )
         sys.exit(1)
-    print(f"{GREEN}ok {_MARKETPLACE_PAT_SECRET} secret configured{NC}")
+    print(f"{GREEN}ok {_MARKETPLACE_PAT_NAME} secret configured{NC}")
 
     mkt_json = _fetch_remote_marketplace_json(mkt_owner, mkt_repo)
     if mkt_json is None:
@@ -1138,7 +1156,7 @@ def language_verify_ci_green(git_root: Path) -> None:
         print("  The release IS published; verify manually.")
         return
     sha_r = subprocess.run(
-        ["git", "rev-parse", "HEAD"], cwd=str(git_root),
+        [_tool("git"), "rev-parse", "HEAD"], cwd=str(git_root),
         capture_output=True, text=True, timeout=30,
     )
     if sha_r.returncode != 0:
@@ -1150,7 +1168,7 @@ def language_verify_ci_green(git_root: Path) -> None:
     runs: list[dict] = []
     while True:
         listed = subprocess.run(
-            ["gh", "run", "list", "--commit", sha, "--limit", "20",
+            [_tool("gh"), "run", "list", "--commit", sha, "--limit", "20",
              "--json", "name,status,conclusion"],
             cwd=str(git_root), capture_output=True, text=True, timeout=120,
         )
@@ -1353,7 +1371,7 @@ def _sync_uv_lock(root: Path) -> tuple[bool, str]:
     if not (root / "pyproject.toml").exists():
         return True, "pyproject.toml not found (uv.lock cannot be synced)"
     result = subprocess.run(
-        ["uv", "lock"],
+        [_tool("uv"), "lock"],
         cwd=root, capture_output=True, text=True, timeout=300,
     )
     if result.returncode != 0:
@@ -1400,7 +1418,7 @@ def _update_cargo_toml(root: Path, new_version: str) -> tuple[bool, str]:
 
 def ensure_git_cliff_available() -> None:
     """Fail fast if git-cliff is not on PATH."""
-    result = subprocess.run(["git-cliff", "--version"], capture_output=True, text=True)
+    result = subprocess.run([_tool("git-cliff"), "--version"], capture_output=True, text=True)
     if result.returncode != 0:
         print(
             f"{RED}✗ git-cliff is not installed.{NC}\n"
@@ -1547,7 +1565,7 @@ def run_git_cliff(root: Path, new_version: str) -> str:
     #    actually exists in git).
     result = subprocess.run(
         [
-            "git-cliff",
+            _tool("git-cliff"),
             "--tag", f"v{new_version}",
             "--unreleased",
             "--strip", "header",
@@ -1799,8 +1817,8 @@ def check_version_consistency(plugin_root: Path) -> tuple[bool, str]:
             v = json.loads(pj.read_text(encoding="utf-8")).get("version")
             if isinstance(v, str):
                 versions["plugin.json"] = v
-        except Exception:
-            pass
+        except Exception as exc:
+            _warn_skipped(exc)
 
     pp = plugin_root / "pyproject.toml"
     if pp.exists():
@@ -1808,8 +1826,8 @@ def check_version_consistency(plugin_root: Path) -> tuple[bool, str]:
             m = re.search(r'^version\s*=\s*["\']([^"\']+)["\']', pp.read_text(encoding="utf-8"), re.MULTILINE)
             if m:
                 versions["pyproject.toml"] = m.group(1)
-        except Exception:
-            pass
+        except Exception as exc:
+            _warn_skipped(exc)
 
     gi = _get_gi(plugin_root)
     py_files = list(gi.rglob("*.py")) if gi else [
@@ -1824,8 +1842,8 @@ def check_version_consistency(plugin_root: Path) -> tuple[bool, str]:
             if m:
                 rel = str(py_file.relative_to(plugin_root))
                 versions[rel] = m.group(1)
-        except Exception:
-            pass
+        except Exception as exc:
+            _warn_skipped(exc)
 
     # README.md "**Version**: X.Y.Z" display string (kept in sync by the live
     # Step-9 bumper language_bump_version(); PRRD S4.2)
@@ -1839,8 +1857,8 @@ def check_version_consistency(plugin_root: Path) -> tuple[bool, str]:
             )
             if m:
                 versions["README.md"] = m.group(1)
-        except Exception:
-            pass
+        except Exception as exc:
+            _warn_skipped(exc)
 
     # agents/*.md persona "**Plugin**: <name> vX.Y.Z" display string
     agents_dir = plugin_root / "agents"
@@ -1853,8 +1871,8 @@ def check_version_consistency(plugin_root: Path) -> tuple[bool, str]:
                 )
                 if m:
                     versions[str(md.relative_to(plugin_root))] = m.group(1)
-            except Exception:
-                pass
+            except Exception as exc:
+                _warn_skipped(exc)
 
     if not versions:
         return True, "No version sources found"
@@ -1933,7 +1951,7 @@ def _cpv_dependency_push_refs(root: Path, new_ver: str) -> list[str]:
         )
         return []
     probe = subprocess.run(
-        ["git", "rev-parse", "--verify", f"refs/tags/{dep_tag}"],
+        [_tool("git"), "rev-parse", "--verify", f"refs/tags/{dep_tag}"],
         capture_output=True,
         text=True,
         cwd=str(root),
@@ -1942,7 +1960,7 @@ def _cpv_dependency_push_refs(root: Path, new_ver: str) -> list[str]:
     )
     if probe.returncode != 0:
         subprocess.run(
-            ["git", "tag", "-a", dep_tag, "-m", dep_tag.replace("--v", " ")],
+            [_tool("git"), "tag", "-a", dep_tag, "-m", dep_tag.replace("--v", " ")],
             cwd=str(root),
             check=True,
             timeout=10,
@@ -1972,7 +1990,7 @@ def _cpv_dependency_push_refs(root: Path, new_ver: str) -> list[str]:
 def _git_capture(root: Path, args: list[str]) -> str | None:
     """Run a read-only git command; return stripped stdout, or None if it failed."""
     proc = subprocess.run(
-        ["git", *args],
+        [_tool("git"), *args],
         capture_output=True,
         text=True,
         cwd=str(root),
@@ -2604,8 +2622,8 @@ Examples:
             py_content = py_path.read_text(encoding="utf-8")
             if re.search(r'^__version__\s*=\s*["\']' + re.escape(new_version) + r'["\']', py_content, re.MULTILINE):
                 staged.append(str(rel_path))
-        except Exception:
-            pass
+        except Exception as exc:
+            _warn_skipped(exc)
     # Stage any agent persona (agents/**/*.md) whose `**Plugin**: <name> vX.Y.Z`
     # display string was bumped to the new version by update_persona_versions()
     # in Step 9. Same rationale as README.md above: bump-without-stage leaves the
@@ -2617,8 +2635,8 @@ Examples:
             try:
                 if persona_marker.search(md_path.read_text(encoding="utf-8")):
                     staged.append(str(md_path.relative_to(plugin_root)))
-            except Exception:
-                pass
+            except Exception as exc:
+                _warn_skipped(exc)
     release_subject = f"chore(release): v{new_version}"
     if _head_commit_message(git_root) == release_subject and _git_porcelain_clean(git_root):
         # An interrupted run already made this exact commit and Step 9/10 rewrote
@@ -2680,7 +2698,7 @@ Examples:
     # Token for the fallback path comes from `gh auth token` (local keychain
     # hit, no network) so the fallback survives whatever broke the primary.
     print(f"\n{BLUE}=== Step 14: Create GitHub release (mandatory) ==={NC}")
-    gh_check = subprocess.run(["gh", "--version"], capture_output=True, text=True)
+    gh_check = subprocess.run([_tool("gh"), "--version"], capture_output=True, text=True)
     if gh_check.returncode != 0:
         print(
             f"{RED}✗ gh CLI is not installed or not on PATH.{NC}\n"
@@ -2703,7 +2721,7 @@ Examples:
     print(f"  {BLUE}primary: gh release create v{new_version}{NC}")
     try:
         gh_result = subprocess.run(
-            ["gh", "release", "create", f"v{new_version}",
+            [_tool("gh"), "release", "create", f"v{new_version}",
              "--title", f"v{new_version}",
              "--notes-file", str(notes_file)],
             cwd=git_root, capture_output=True, text=True, timeout=60,
@@ -2731,7 +2749,7 @@ Examples:
     print(f"  {YELLOW}primary failed: {gh_err[:200]}{NC}")
     print(f"  {BLUE}fallback: curl -4 POST /repos/{{owner}}/{{repo}}/releases{NC}")
     token_result = subprocess.run(
-        ["gh", "auth", "token"], capture_output=True, text=True, timeout=15,
+        [_tool("gh"), "auth", "token"], capture_output=True, text=True, timeout=15,
     )
     token = token_result.stdout.strip()
     if token_result.returncode != 0 or not token:
