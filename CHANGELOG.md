@@ -2,6 +2,42 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.7.1] - 2027-01-01
+
+### Bug Fixes
+
+- Gitignore key-file class is *.key, not key-* (advisory line was truncated; detector defines key-file = *.key) (b5f8f9e)
+- **publish:** Bump the CPV pin v5.21.1 to v5.39.8 in all four gate sites (71fd3bb)
+- **trdd:** Remove three zero-width spaces from archived card J48IO8F3 (TRDD-J48IO8F3) (cc08a18)
+- **trdd:** Remove three zero-width spaces from archived card J48IO8F3 (TRDD-J48IO8F3) (21d09cc)
+- **publish:** Resolve git via PATH and warn on skipped errors (14df63c)
+- **publish:** Keep the literal git-cliff call and correct the _tool docstring (27bdcc4)
+- **ci:** Make the CPV v5.39.8 ci-preflight pass (TRDD-81ZL1HZC) (4a3d388)
+
+### Documentation
+
+- **memory:** Harvest pass — mirror resolved buffer note, record CPV v5.21.1 facts (cf5a91e)
+- **memory:** Janitor atomize pass — decompose 2 free-prose PROJECT pages into atoms (80a5c3c)
+- **memory:** Janitor repair pass — trim 3 over-length atom descriptions (d85ef9a)
+- Refresh janitor wikimem index block in CLAUDE.md (84f64ce)
+- **persona:** Pin 2.1.285-2.1.287 host changes — fork permission-mode inheritance, symlink-write prompts, background command timeouts (cc-sync sweep) (376b700)
+- **memory:** Advance cc-sync pointer to 2.1.288 — 2.1.285-287 window swept (persona pins in 376b700) (8cfa9cd)
+- **persona:** Review fix - symlink-write prompt is a STALL class, the 2.1.281 auto-deny is not documented for it (review round 2) (2ca63b9)
+- **memory:** Janitor split pass — decompose oversized ATOM-QRTK-R23T into two topic atoms (45c2f49)
+- Add TRDD-SW1GWYX7 - withdrawn janitor proposal on GitHub config (bf183e7)
+- **trdd:** Record the open issues and keep two useful reports (TRDD-81ZL1HZC) (45aed81)
+- **trdd:** Add the release dependency and two missed items (TRDD-8V03Y3ZC) (3103064)
+- Settle refused cards, record the pin lesson, track reports/ (TRDD-O1QTWHJS, TRDD-FH9T4B8H) (6d80518)
+- Fix the markdown NIT that stopped the publish, close IJTZ61BV (TRDD-8V03Y3ZC) (b920440)
+
+### Miscellaneous Tasks
+
+- Gitignore private keys and certificates (janitor gitignore-coverage advisory) (678fc0f)
+- **cpv:** Delete the unused CPV audit consent file ([#22](https://github.com/Emasoft/ai-maestro-autonomous-agent/issues/22)) (35e0be9)
+
+### Styling
+
+- **tests:** Move long trailing comment above import so isolated ruff passes (c8b3183)
 ## [1.7.0] - 2026-09-29
 
 ### Bug Fixes
