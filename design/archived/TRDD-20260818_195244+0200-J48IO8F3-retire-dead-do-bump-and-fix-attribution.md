@@ -17,8 +17,8 @@ Phase-1 confirmed defects D2 + D3 (one root cause — false attribution to a fun
 never runs in production):
 
 - `scripts/publish.py:1249` `do_bump()` has ZERO production callers (only 2 test callers).
-  The live release path is `language_bump_version()` → `update_plugin_json/pyproject/
-  python_versions` (:681-685) + `update_readme_version/update_persona_versions` (:702-703).
+  The live release path is `language_bump_version()` → `update_plugin_json/​pyproject/​
+  python_versions` (:681-685) + `update_readme_version/​update_persona_versions` (:702-703).
   The hazard already fired once: v1.3.0 incident, "patching do_bump alone left the live
   path untouched" (`tests/test_publish_version_sync.py:106`, archived TRDD-e7281b7e).
 - PRRD **S4.1** credits `do_bump()` with the sync — a SILVER rule describing a mechanism
