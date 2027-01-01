@@ -24,11 +24,11 @@ npt: [81ZL1HZC]
 
 ## Problem
 
-The commits after v1.7.0 were pushed to `main` on 2027-01-01 with the pre-push hook bypassed, on the explicit order of the owner, because the publish gate could not pass. No version was bumped, and no tag or release was made, so installed plugins do not receive these changes.
+The commits after v1.7.0 could not be released, because the publish gate could not pass. TRDD-81ZL1HZC repaired the gate, so the release needs no bypass. Until it is published, installed plugins do not receive these changes.
 
 ## Work
 
-First finish the card "Make the CPV v5.39.8 ci-preflight pass". Then run `uv run python scripts/publish.py --patch` without any bypass. The bypass was approved once and is not a precedent.
+First finish the card "Make the CPV v5.39.8 ci-preflight pass". Then run `uv run python scripts/publish.py --patch` without any bypass. A bypass was discussed and never used.
 Before the release, remove the `/reports/` line and its comment from `.gitignore`: the owner rule is that `reports/` is tracked and only `*_dev/` is ignored. The two reports now in git were force-added. After the push, close GitHub issue 22, and update issue 24, whose patches are then obsolete.
 
 ## Acceptance

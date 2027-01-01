@@ -2,7 +2,7 @@
 name: architecture
 description: "how does ai-maestro-autonomous-agent work — overview, the main parts (persona, skills, publish pipeline), where the key pieces live / where must a behavioral rule be stated to actually bind the agent — is the persona enough / why is the same rule repeated in every skill"
 ocd: 2026-06-16
-lmd: 2026-09-29
+lmd: 2027-01-01
 metadata:
   node_type: memory
   type: project
@@ -36,7 +36,7 @@ agents) over AMP.
 - **Tests** — `tests/`: structural tests over the persona + skills frontmatter
   (`test_skills_structural.py` enumerates the shipped skills).
 - **Design** — `design/`: `requirements/PRRD.md` (project rules) +
-  `tasks/`/`proposals/`/`archived/`/`refused/` (TRDD lifecycle).
+  `tasks/`/`proposals/`/`archived/` (TRDD lifecycle; a refused card stays in `proposals/`).
 
 ## Where a rule must live to actually bind (persona vs skills)
 

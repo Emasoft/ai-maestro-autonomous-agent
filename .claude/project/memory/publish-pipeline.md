@@ -2,7 +2,7 @@
 name: publish-pipeline
 description: "git push REFUSED by pre-push hook / 'every push MUST go through scripts/publish.py' — how do release + standalone doc commits actually reach origin; how to cut a release; is --force-templates / CPV canonical-migration safe on this plugin (publish.py + cliff.toml are now DECLARED intentional divergences so a force-template SKIPS them — the protection is machine-enforced, not a memory note; the canon workflow hardening was manually ported 2026-07-22; SBOM/provenance/SHA256SUMS are NOT APPLICABLE here — publish.py uploads no release assets) / which pre-push hook does git actually run, .githooks or git-hooks / the divergence declaration names a file git never executes / an interrupted publish skipped a version and nothing resolves it / why did the release commit reach origin with no tag / is the bump baseline really origin if nothing fetches / is the publish gate ACTUALLY green right now, or am I quoting an inherited EXIT=0 / the gate fails with exit 4 on a single NIT / markdownlint MD018 on a line starting with an issue reference / --gate exit 1 means a dirty tree, not a validation verdict / CPV pin v5.21.1, which canonical stages did the 2026-09-29 migration add, what replaced the retired cpv-remote-validate lint subcommand / publish.py bypass guard rejects SKIP_* NO_VERIFY env vars, which env var is exempt / PUBLISH_SKIP_INSTALL_SMOKE the sole bypass-guard exemption / PLUGIN_REQUIRE_INSTALL_SMOKE refuses the skip combination / why does the bypass guard not block the install-smoke skip / secret scan trufflehog fails the publish / fork-parity probe Linux multiprocessing / marketplace-registration check Gate-6 / post-release verify CI green and install smoke never abort / --print-gates prints the stage manifest"
 ocd: 2026-06-16
-lmd: 2026-09-29
+lmd: 2027-01-01
 metadata:
   node_type: memory
   type: project
@@ -192,6 +192,16 @@ check. `tests/test_bypass_guard.py` pins all of it: the matcher catches
 exemption set must stay exactly `{PUBLISH_SKIP_INSTALL_SMOKE}`; the combination refusal
 is asserted. A quoted exemption-set member (from the 2026-09-29 review follow-up) is
 stripped before comparison.
+
+
+^ATOM-QWLS-SIHD [desc: "An old CPV pin can die with 'integrity manifest mismatch' with no change here; move all four pin sites to the latest release. Current pin v5.39.8.", keywords: integrity_manifest_mismatch CPV_integrity_CRITICAL files_deleted_locally publish_step_5_exit_2 current_CPV_pin_v5.39.8 old_pin_stopped_working uvx_refresh_does_not_help PLUGIN_SKIP_GITHUB_INTEGRITY ci-preflight_stricter_after_pin_bump standardize_--fix_without_force-templates claude-plugins-validation_issue_417, trdd: TRDD-FH9T4B8H, ocd: 2027-01-01, lmd: 2027-01-01]
+
+An old CPV pin can stop working with no change in this repo. `cpv-remote-validate` from v5.21.1 passed on 2026-09-29 and on 2027-01-01 stopped with `[CPV integrity] CRITICAL: integrity manifest mismatch` (exit 2, 3424 CPV-internal files "deleted locally") before any plugin check, also after `uvx --refresh`. Upstream: Emasoft/claude-plugins-validation issue 417. The fix is to move the pin to the latest release in all four sites together (`scripts/publish.py` steps 5 and 5.5, `ci.yml`, `release.yml`; `tests/test_cpv_pin_parity.py` guards this). The current pin is v5.39.8. A newer CPV can also bring a stricter `ci-preflight`: run it, then `standardize --fix` without `--force-templates`. Do not set `PLUGIN_SKIP_GITHUB_INTEGRITY=1`: it is only for people who edited CPV.
+
+
+^ATOM-FS5K-CGGJ [desc: "Backticks inside git commit -m are executed by the shell and the text is lost; use git commit -F <file>.", keywords: backtick_in_commit_message git_commit_-m_loses_text command_substitution_in_commit commit_message_missing_words command_not_found_while_committing git_commit_-F commit_message_from_file shell_ran_the_path double_quotes_commit_message text_deleted_from_commit, trdd: TRDD-FH9T4B8H, ocd: 2027-01-01, lmd: 2027-01-01]
+
+A commit message with backticks passed to `git commit -m "..."` is run by the shell as a command substitution, and the text silently disappears from the message. Write the message to a file and use `git commit -F <file>`.
 
 ## See also
 

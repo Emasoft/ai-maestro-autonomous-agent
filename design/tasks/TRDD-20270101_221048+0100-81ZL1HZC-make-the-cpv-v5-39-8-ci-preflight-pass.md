@@ -1,10 +1,10 @@
 ---
 trdd-id: 81ZL1HZC
 title: Make the CPV v5.39.8 ci-preflight pass
-column: dev
+column: testing
 status: tasked
 created: 2027-01-01T22:10:48+0100
-updated: 2027-01-01T22:30:37+0100
+updated: 2027-01-01T22:47:52+0100
 current-owner: main-agent@autonomous
 created-by: main-agent@autonomous
 task-type: bugfix
@@ -17,6 +17,7 @@ mandated-by: none
 approved: true
 approval-judge: main-agent@autonomous
 approval-datetime: 2027-01-01T22:10:48+0100
+implementation-commits: [14df63c, 27bdcc4, 4a3d388]
 ---
 
 # Make the CPV v5.39.8 ci-preflight pass
@@ -42,8 +43,8 @@ Step 5.5 of `scripts/publish.py` runs `ci-preflight` from CPV v5.39.8. It fails 
 
 ## Acceptance
 
-- [ ] `ci-preflight` from CPV v5.39.8 reports FAIL=0.
-- [ ] The full test suite passes.
+- [x] `ci-preflight` from CPV v5.39.8 reports FAIL=0.
+- [x] The full test suite passes.
 - [ ] GitHub CI is green on `main`.
 
 ## Approval log

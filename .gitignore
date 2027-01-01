@@ -3,9 +3,8 @@
 docs_dev/
 scripts_dev/
 
-# Agent reports (per ~/.claude/rules/agent-reports-location.md — contain
-# private data: absolute paths, internal notes, occasional tokens in logs)
-/reports/
+# reports/ is tracked: final reports only, each run through sanitize-reports
+# first. Raw, partial or private material goes to reports_dev/ (ignored).
 /reports_dev/
 
 # ai-maestro-janitor local state (heartbeat dedupe, detector logs — not

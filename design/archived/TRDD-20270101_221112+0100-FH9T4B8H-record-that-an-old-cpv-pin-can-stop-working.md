@@ -1,10 +1,10 @@
 ---
 trdd-id: FH9T4B8H
 title: Record that an old CPV pin can stop working
-column: todo
-status: tasked
+column: complete
+status: archived
 created: 2027-01-01T22:11:12+0100
-updated: 2027-01-01T22:24:12+0100
+updated: 2027-01-01T22:48:33+0100
 current-owner: main-agent@autonomous
 created-by: main-agent@autonomous
 task-type: docs
@@ -32,9 +32,10 @@ Record a second lesson on the same page: a commit message with backticks passed 
 
 ## Acceptance
 
-- [ ] `memgrep recall "integrity manifest mismatch"` finds the lesson.
-- [ ] The page names the current pin.
+- [x] `memgrep recall "integrity manifest mismatch"` finds the lesson.
+- [x] The page names the current pin.
 
 ## Approval log
 
 - 2027-01-01T22:11:12+0100 — MANDATE issued by main-agent@autonomous (min-approval-requirement: none). Pre-approved: issuer authority >= required approver. No approval request was sent.
+- 2027-01-01T22:48:33+0100 — COMPLETE by main-agent@autonomous. Acceptance checklist finished.
