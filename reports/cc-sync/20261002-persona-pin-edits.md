@@ -19,7 +19,6 @@ Verification: `fastedit diff` after each edit showed ONLY the intended insertion
 - The **deterministic path works** and is fast (0 tokens, 0 ms) but requires every original line of the target section restated in the snippet. Working recipe: build the full new section in Python from the byte-exact `tldr body` extract, assert the section diff is additions-only, then `fastedit edit <file> --replace "<section heading>" --snippet - < /tmp/section.txt`.
 - `--replace <section heading>` must include the heading line itself in the snippet (a section kind has "no definition line of its own" otherwise).
 
-
 ## Discard adjudications (review round 2, 2026-10-03)
 
 Two borderline entries the adversarial review pulled from the discard band, adjudicated explicitly per lesson [^4]:

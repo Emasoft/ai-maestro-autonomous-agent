@@ -1,10 +1,10 @@
 ---
 trdd-id: 8V03Y3ZC
 title: Publish the next release through the normal gate
-column: todo
+column: publish
 status: tasked
 created: 2027-01-01T22:10:55+0100
-updated: 2027-01-01T22:24:07+0100
+updated: 2027-01-01T23:01:00+0100
 current-owner: main-agent@autonomous
 created-by: main-agent@autonomous
 task-type: infra
