@@ -1,10 +1,10 @@
 ---
 trdd-id: 8V03Y3ZC
 title: Publish the next release through the normal gate
-column: publish
-status: tasked
+column: complete
+status: archived
 created: 2027-01-01T22:10:55+0100
-updated: 2027-01-01T23:01:00+0100
+updated: 2027-01-01T23:36:10+0100
 current-owner: main-agent@autonomous
 created-by: main-agent@autonomous
 task-type: infra
@@ -18,6 +18,7 @@ approved: true
 approval-judge: main-agent@autonomous
 approval-datetime: 2027-01-01T22:10:55+0100
 npt: [81ZL1HZC]
+implementation-commits: [6d80518, 03acf9b, 08c2023]
 ---
 
 # Publish the next release through the normal gate
@@ -33,10 +34,11 @@ Before the release, remove the `/reports/` line and its comment from `.gitignore
 
 ## Acceptance
 
-- [ ] `scripts/publish.py --patch` completes all its steps.
-- [ ] The release is visible on GitHub and CI is green on the released commit.
-- [ ] GitHub issue 24 is closed.
+- [x] `scripts/publish.py --patch` completes all its steps.
+- [x] The release is visible on GitHub and CI is green on the released commit.
+- [x] GitHub issue 24 is closed.
 
 ## Approval log
 
 - 2027-01-01T22:10:55+0100 — MANDATE issued by main-agent@autonomous (min-approval-requirement: none). Pre-approved: issuer authority >= required approver. No approval request was sent.
+- 2027-01-01T23:36:10+0100 — COMPLETE by main-agent@autonomous. v1.7.2 published through the full gate, CI green, issue 24 closed.
