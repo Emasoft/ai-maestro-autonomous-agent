@@ -113,7 +113,8 @@ def test_iterdir_excludes_ignored_top_level_entries(tmp_path: Path) -> None:
 
 def test_is_path_gitignored_anchored_dir_matches_nested_files() -> None:
     """is_path_gitignored: anchored dir pattern '/reports_dev/' ignores the dir AND its nested files while keeping the anchor; a non-anchored dir pattern still matches nested files too."""
-    from gitignore_rules import is_path_gitignored  # scripts/ is on sys.path (inserted at module import)
+    # scripts/ is on sys.path (inserted at module import)
+    from gitignore_rules import is_path_gitignored
 
     anchored = ["/reports_dev/"]
     # anchored dir pattern must ignore the dir itself AND every nested file (rglob enumerates
