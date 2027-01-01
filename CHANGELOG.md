@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.7.3] - 2027-01-01
+
+### Documentation
+
+- **trdd:** Close 81ZL1HZC and 8V03Y3ZC after the green v1.7.2 CI (TRDD-8V03Y3ZC) (d2be45e)
+- **memory:** Split the CPV gate facts out of publish-pipeline ([#25](https://github.com/Emasoft/ai-maestro-autonomous-agent/issues/25)) (0a13351)
 ## [1.7.2] - 2027-01-01
 
 ### Bug Fixes
