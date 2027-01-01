@@ -31,7 +31,7 @@ INDENTED_MD = re.compile(r"^ +(#{2,3} |- )", re.MULTILINE)
 
 def _cliff_argv_blocks(src: str) -> list[str]:
     """Every argv list literal in publish.py that invokes git-cliff."""
-    return re.findall(r'\[\s*\n\s*"git-cliff",(.*?)\]', src, re.DOTALL)
+    return re.findall(r'\[\s*\n\s*(?:_tool\("git-cliff"\)|"git-cliff"),(.*?)\]', src, re.DOTALL)
 
 
 def test_changelog_call_walks_full_history_not_unreleased_only() -> None:

@@ -11,10 +11,13 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+# Full path, so that bandit B607 (partial executable path) does not fire.
+GIT = shutil.which("git") or "git"
 PERSONA = REPO_ROOT / "agents" / "ai-maestro-autonomous-agent-main-agent.md"
 QUESTIONS = REPO_ROOT / "skills" / "ai-maestro-autonomous-governance" / "references" / "questions.md"
 README = REPO_ROOT / "README.md"
@@ -1126,7 +1129,7 @@ def test_the_cpv_validator_pin_is_identical_everywhere_it_appears() -> None:
     up, going stale the moment a sixth site appears and reporting green forever after.
     """
     tracked = subprocess.run(
-        ["git", "ls-files"], cwd=REPO_ROOT, capture_output=True, text=True, check=True
+        [GIT, "ls-files"], cwd=REPO_ROOT, capture_output=True, text=True, check=True
     ).stdout.splitlines()
 
     found: dict[str, list[str]] = {}
@@ -1171,7 +1174,7 @@ def test_every_recorded_implementation_commit_resolves() -> None:
     fields were repaired on 2026-08-11; this makes the fifth impossible to ship unnoticed.
     """
     if subprocess.run(
-        ["git", "rev-parse", "--is-shallow-repository"],
+        [GIT, "rev-parse", "--is-shallow-repository"],
         cwd=REPO_ROOT, capture_output=True, text=True, check=False,
     ).stdout.strip() == "true":
         # A CI checkout at depth=1 has none of the history, so every sha would "fail" here.
@@ -1190,7 +1193,7 @@ def test_every_recorded_implementation_commit_resolves() -> None:
             if sha in _KNOWN_DANGLING_COMMITS:
                 continue
             rc = subprocess.run(
-                ["git", "cat-file", "-t", sha],
+                [GIT, "cat-file", "-t", sha],
                 cwd=REPO_ROOT, capture_output=True, text=True, check=False,
             ).returncode
             if rc != 0:
@@ -1202,7 +1205,7 @@ def test_every_recorded_implementation_commit_resolves() -> None:
         sha
         for sha in _KNOWN_DANGLING_COMMITS
         if subprocess.run(
-            ["git", "cat-file", "-t", sha], cwd=REPO_ROOT, capture_output=True, text=True, check=False
+            [GIT, "cat-file", "-t", sha], cwd=REPO_ROOT, capture_output=True, text=True, check=False
         ).returncode == 0
     ]
     assert not resurrected, (

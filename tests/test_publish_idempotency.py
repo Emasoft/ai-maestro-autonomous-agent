@@ -17,6 +17,7 @@ path, since a helper nothing calls fixes nothing.
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -25,6 +26,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
+# Full path, so that bandit B607 (partial executable path) does not fire.
+GIT = shutil.which("git") or "git"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
@@ -34,7 +37,7 @@ PUBLISH_SRC = (SCRIPTS / "publish.py").read_text(encoding="utf-8")
 
 
 def _git(repo: Path, *args: str) -> None:
-    subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, timeout=30)
+    subprocess.run([GIT, *args], cwd=repo, check=True, capture_output=True, timeout=30)
 
 
 def _write_version(repo: Path, version: str) -> None:
@@ -47,7 +50,7 @@ def _write_version(repo: Path, version: str) -> None:
 def published_repo(tmp_path: Path) -> Path:
     """A real repo at v1.0.0 with that version already pushed to a real bare origin/main."""
     remote = tmp_path / "origin.git"
-    subprocess.run(["git", "init", "--bare", "-b", "main", str(remote)], check=True,
+    subprocess.run([GIT, "init", "--bare", "-b", "main", str(remote)], check=True,
                    capture_output=True, timeout=30)
 
     repo = tmp_path / "work"

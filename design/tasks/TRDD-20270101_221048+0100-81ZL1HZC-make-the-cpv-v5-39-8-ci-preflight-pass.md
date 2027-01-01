@@ -1,10 +1,10 @@
 ---
 trdd-id: 81ZL1HZC
 title: Make the CPV v5.39.8 ci-preflight pass
-column: todo
+column: dev
 status: tasked
 created: 2027-01-01T22:10:48+0100
-updated: 2027-01-01T22:10:48+0100
+updated: 2027-01-01T22:30:37+0100
 current-owner: main-agent@autonomous
 created-by: main-agent@autonomous
 task-type: bugfix

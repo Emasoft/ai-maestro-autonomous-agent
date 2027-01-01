@@ -16,3 +16,9 @@ trim_trailing_whitespace = false
 
 [Makefile]
 indent_style = tab
+
+# shfmt reads these keys. The hook text comes from PRE_PUSH_HOOK_TEMPLATE in
+# scripts/publish.py, which indents by 4 and indents case branches.
+[{.githooks,git-hooks}/*]
+indent_size = 4
+switch_case_indent = true

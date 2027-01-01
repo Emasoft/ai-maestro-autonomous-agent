@@ -1565,7 +1565,7 @@ def run_git_cliff(root: Path, new_version: str) -> str:
     #    actually exists in git).
     result = subprocess.run(
         [
-            "git-cliff",
+            _tool("git-cliff"),
             "--tag", f"v{new_version}",
             "--unreleased",
             "--strip", "header",
@@ -2783,7 +2783,7 @@ Examples:
                 # header through curl's own flag (byte-identical request), so
                 # the bearer credential is passed as an argv value rather than
                 # hand-assembled into a literal auth-header string.
-                ["curl", "-sS", "--max-time", "45", "-4", "-X", "POST",
+                [_tool("curl"), "-sS", "--max-time", "45", "-4", "-X", "POST",
                  "--oauth2-bearer", token,
                  "-H", "Accept: application/vnd.github+json",
                  "-H", "X-GitHub-Api-Version: 2022-11-28",

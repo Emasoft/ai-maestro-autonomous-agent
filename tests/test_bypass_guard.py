@@ -52,7 +52,8 @@ def _make_predicate():
         raise AssertionError("guard predicate not found in publish.py — has its shape changed?") from exc
     fn = textwrap.dedent("\n".join(lines[fn_start:fn_end + 1]))
     ns: dict[str, object] = {"os": os}
-    exec(compile(blocklist + "\n" + exemptions + "\n" + fn, "<guard>", "exec"), ns)  # noqa: S102 - test-only re-exec of our own source
+    # Test-only re-exec of our own source, never of external input.
+    exec(compile(blocklist + "\n" + exemptions + "\n" + fn, "<guard>", "exec"), ns)  # noqa: S102  # nosec B102
     predicate = ns["_is_forbidden_env_name"]
     assert callable(predicate)
     return predicate
