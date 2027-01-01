@@ -203,6 +203,11 @@ An old CPV pin can stop working with no change in this repo. `cpv-remote-validat
 
 A commit message with backticks passed to `git commit -m "..."` is run by the shell as a command substitution, and the text silently disappears from the message. Write the message to a file and use `git commit -F <file>`.
 
+
+^ATOM-XHQF-UORJ [desc: "The local publish gate can pass while CI fails, because gitignored files exist only locally; validate a clean clone before publishing.", keywords: CI_red_after_green_publish Broken_internal_link_CLAUDE.md memory-scope-leak-proposed gate_passes_locally_fails_in_CI gitignored_file_linked validate_clean_clone Release_workflow_failed CPV_strict_validation_failed_for_pushed_tag works_on_my_machine_publish janitor_index_proposed_link, trdd: TRDD-8V03Y3ZC, ocd: 2027-01-01, lmd: 2027-01-01]
+
+The publish gate validates the working folder, where gitignored files exist, so it can pass while CI fails on a clean checkout. In v1.7.1 `CLAUDE.md` linked to a gitignored `*-proposed.md` janitor report: the local gate was green and CI raised one MAJOR, `Broken internal link`. Before a publish, clone the repo to a temporary folder outside the project and run `cpv-remote-validate plugin <clone> --strict` and `ci-preflight <clone>` there. The janitor can add the link again when it refreshes the index (Emasoft/ai-maestro-janitor issue 476), so check `CLAUDE.md` for `-proposed` first.
+
 ## See also
 
 - [[memory-scope-privacy]]
