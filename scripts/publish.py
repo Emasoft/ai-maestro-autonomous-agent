@@ -85,7 +85,7 @@ def _tool(name: str) -> str:
     """Return the absolute path of a CLI tool, or its bare name when not on PATH.
 
     The bare-name fallback keeps the old behaviour for a missing tool: the
-    subprocess call raises FileNotFoundError, which the callers already handle.
+    subprocess call raises FileNotFoundError.
     """
     return shutil.which(name) or name
 
@@ -1565,7 +1565,7 @@ def run_git_cliff(root: Path, new_version: str) -> str:
     #    actually exists in git).
     result = subprocess.run(
         [
-            _tool("git-cliff"),
+            "git-cliff",
             "--tag", f"v{new_version}",
             "--unreleased",
             "--strip", "header",
